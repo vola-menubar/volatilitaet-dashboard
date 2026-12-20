@@ -1,0 +1,5 @@
+[server]
+headless = true   # nicht nach E-Mail fragen; Browser öffnet die Startdatei
+
+[browser]
+gatherUsageStats = false   # keine Nutzungsstatistik an Streamlit senden

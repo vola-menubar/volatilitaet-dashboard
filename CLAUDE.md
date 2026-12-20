@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Überblick
+
+Volatilität Dashboard für **VIX**, **VVIX** und **VDAX-New**. Drei Oberflächen:
+- **Menüleisten-App** (`menuleiste.py`, Bibliothek `rumps`): Werte in der macOS-Menüleiste, kein Dock-Symbol.
+- **Streamlit-App** (`app.py`): Browser-Dashboard.
+- `Volatilitaet-Dashboard-2.html`: ältere, statische Link-Sammlung ohne Datenabruf.
+
+Kein Git-Repository, keine Unit-Tests.
+
+## Befehle
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Umgebung aufbauen
+.venv/bin/streamlit run app.py        # App starten (oder Doppelklick auf "Dashboard starten.command")
+.venv/bin/python menuleiste.py        # Menüleisten-App (oder "Menüleiste starten.command", startet per nohup im Hintergrund)
+.venv/bin/python test_quellen.py      # alle Datenquellen einzeln testen
+.venv/bin/python icon_erstellen.py    # Logo zeichnen -> icon/Volatilitaet.png + .icns (Pillow, iconutil)
+./desktop_app_erstellen.sh            # baut ~/Desktop/Volatilität.app (startet menuleiste.py)
+```
+
+Headless-Test der App: `streamlit.testing.v1.AppTest.from_file("app.py").run()`.
+
+## Architektur
+
+- `datenquellen.py`: `QUELLEN` ordnet jedem Index eine priorisierte Liste `(Name, Funktion, Parameter)` zu; `hole_wert()` probiert sie der Reihe nach (Fallback). Jede Quellfunktion gibt `(wert, vortag, zeit)` zurück.
+- `ampel.py`: gemeinsame Ampel-Stufen für beide Apps. Pro Index in `INDIZES` als Liste `(Obergrenze, Bezeichnung)` (Anzahl Stufen je Index frei, Grenzwerte vom Benutzer festgelegt).
+- `app.py`: Kacheln in einem `@st.fragment(run_every=60)`, Abruf über `@st.cache_data(ttl=60)`.
+- `menuleiste.py`: Abruf läuft in einem Thread (`abrufen`), Anzeige-Updates nur im Haupt-Thread über einen 1-s-`rumps.Timer` (`anzeigen`). Achtung: `rumps.Timer` feuert sofort beim `start()`; `rumps.App(name, title=…)` – erstes Argument ist der Name, nicht der Titel.
+- `~/Desktop/Volatilität.app` ist ein minimales App-Bundle (Info.plist mit `LSUIElement`). Sein zsh-Startskript startet Python **nicht direkt**, sondern übergibt `Contents/Resources/menuleiste.plist` per `launchctl bootstrap gui/$UID` an launchd (Label `local.volatilitaet.menuleiste`, `KeepAlive` false, nicht im Autostart). Gründe (auf macOS 26 getestet):
+  - Direkt aus dem Bundle gestartet, bekommt das `NSStatusItem` die Höhe 0 und ist unsichtbar (Ad-hoc-Signatur hilft nicht). Über Terminal oder launchd gestartet, ist es sichtbar.
+  - launchd darf nicht auf `~/Desktop` zugreifen (Ausstiegscode 78 bei `WorkingDirectory` bzw. Logpfad dort, 1 bei `zsh -c cd …`). Deshalb Python mit absoluten Pfaden und Log nach `~/Library/Logs/Volatilitaet.log`.
+  - Nach Verschieben des Projekts oder Änderung am Icon `desktop_app_erstellen.sh` neu ausführen.
+- `Menüleiste starten.command` startet per `nohup` aus dem Terminal (sichtbar, weil das Terminal als verantwortliche App gilt) und loggt nach `menuleiste.log`.
+- Läuft schon eine Instanz, zeigen beide Startwege eine macOS-Mitteilung per `osascript`. Die kommt nur an, wenn Mitteilungen für den Skript-Editor erlaubt sind.
+- Doppelstart-Schutz: `pgrep -f "/Python .*menuleiste[.]py$"`. Das venv-Python läuft als `.../Python.app/Contents/MacOS/Python` mit großem P. Ein lockereres Muster trifft auch Shell-Befehle, die den Text enthalten.
+- `test_quellen.py` ist ein eigenständiges Diagnose-Skript (dupliziert bewusst die Quellfunktionen, testet auch nicht funktionierende Quellen).
+- `.streamlit/config.toml`: `headless = true` (verhindert E-Mail-Abfrage beim Start; der Browser wird von der `.command`-Datei geöffnet).
+
+## Datenquellen (Stand 12/2026 getestet)
+
+- VIX/VVIX: Yahoo via `yfinance` (`Ticker.info`, nicht das veraltete `fast_info`), Fallback Yahoo-Chart-API direkt.
+- VDAX-New: nur onvista-API (`api.onvista.de/api/v1/indices/ISIN:DE000A0DMX99/snapshot`). Yahoo hat keinen VDAX.
+- Blockiert/unbrauchbar: CBOE-CDN, Google Finance, Stooq, finanzen.net, ariva.
+
+## Hinweise
+
+- Der Benutzer ist Programmier-Anfänger: Änderungen Schritt für Schritt auf Deutsch erklären.

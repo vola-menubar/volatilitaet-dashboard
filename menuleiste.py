@@ -1,0 +1,98 @@
+"""Volatilität Dashboard als Mac-Menüleisten-App.
+
+Starten im Terminal:
+    .venv/bin/python menuleiste.py
+"""
+
+import threading
+
+import rumps
+from AppKit import NSApplication, NSApplicationActivationPolicyAccessory
+
+from ampel import INDIZES, ampel
+from datenquellen import hole_wert
+
+AKTUALISIEREN_ALLE = 300  # Sekunden
+KURZNAMEN = {"VIX": "VIX", "VVIX": "VVIX", "VDAX-New": "VDAX"}
+
+
+def nichts_tun(_):
+    """Klick auf eine Info-Zeile: nichts passiert (sonst wäre die Zeile grau)."""
+
+
+class VolatilitaetApp(rumps.App):
+    def __init__(self):
+        super().__init__("Volatilität", title="Vola …", quit_button="Beenden")
+
+        # Pro Index zwei Menüzeilen: Wert und Stand/Quelle
+        self.zeilen = {}
+        for name in INDIZES:
+            wert_zeile = rumps.MenuItem(f"{name}: wird geladen …", callback=nichts_tun)
+            info_zeile = rumps.MenuItem("", callback=nichts_tun)
+            self.zeilen[name] = (wert_zeile, info_zeile)
+            self.menu.add(wert_zeile)
+            self.menu.add(info_zeile)
+            self.menu.add(rumps.separator)
+        self.menu.add(rumps.MenuItem("Jetzt aktualisieren", callback=self.aktualisieren))
+
+        # Neue Daten werden hier abgelegt, sobald der Hintergrund-Abruf fertig ist.
+        self.neue_daten = None
+
+        # Timer 1: holt sofort und danach alle 5 Minuten neue Werte.
+        # (Ein rumps.Timer löst direkt beim Start das erste Mal aus.)
+        rumps.Timer(self.aktualisieren, AKTUALISIEREN_ALLE).start()
+        # Timer 2: schaut jede Sekunde, ob neue Daten da sind, und zeigt sie an.
+        rumps.Timer(self.anzeigen, 1).start()
+
+    def aktualisieren(self, _=None):
+        # Der Abruf dauert ein paar Sekunden. Damit das Menü in der Zeit
+        # nicht einfriert, läuft er in einem eigenen "Thread" (Hintergrund-Aufgabe).
+        threading.Thread(target=self.abrufen, daemon=True).start()
+
+    def abrufen(self):
+        self.neue_daten = {name: hole_wert(name) for name in INDIZES}
+
+    def anzeigen(self, _):
+        # Die Anzeige darf nur der Haupt-Thread ändern – deshalb passiert das hier.
+        if self.neue_daten is None:
+            return
+        daten_alle, self.neue_daten = self.neue_daten, None
+
+        titel_teile = []
+        for name, daten in daten_alle.items():
+            wert_zeile, info_zeile = self.zeilen[name]
+            kurz = KURZNAMEN.get(name, name)
+            if daten is None:
+                titel_teile.append(f"⚪️{kurz} –")
+                wert_zeile.title = f"{name}: nicht verfügbar"
+                info_zeile.title = "   Alle Quellen ausgefallen"
+                continue
+
+            # Jeder Index einzeln abgesichert: Ein Fehler hier blockiert
+            # nicht mehr die anderen Indizes und den Titel in der Menüleiste.
+            try:
+                stufe = ampel(daten["wert"], INDIZES[name]["stufen"])
+                punkt = stufe.split()[0]  # nur das farbige Symbol, z. B. "🟡"
+                aenderung = daten["wert"] - daten["vortag"]
+                prozent = aenderung / daten["vortag"] * 100
+                stand = daten["zeit"].astimezone().strftime("%d.%m. %H:%M")
+            except Exception as fehler:
+                print(f"Anzeigefehler bei {name}: {fehler!r}")
+                titel_teile.append(f"⚪️{kurz} –")
+                wert_zeile.title = f"{name}: fehlerhafte Daten"
+                info_zeile.title = f"   Quelle: {daten.get('quelle', '?')}"
+                continue
+
+            titel_teile.append(f"{punkt}{kurz} {daten['wert']:.1f}")
+            wert_zeile.title = (
+                f"{name}: {daten['wert']:.2f}  ({aenderung:+.2f} / {prozent:+.2f} %)  {stufe}"
+            )
+            info_zeile.title = f"   Stand {stand} · {daten['quelle']}"
+
+        self.title = "  ".join(titel_teile)
+
+
+if __name__ == "__main__":
+    # Kein Symbol im Dock anzeigen – die App lebt nur in der Menüleiste.
+    NSApplication.sharedApplication().setActivationPolicy_(NSApplicationActivationPolicyAccessory)
+    VolatilitaetApp().run()

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volatilität Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #151820;
+    --surface2: #1c2029;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.15);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --hint: #3d4250;
+    --green: #22d3a0;
+    --red: #f87171;
+    --amber: #fbbf24;
+    --blue: #60a5fa;
+    --accent: #3b5bdb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 32px 24px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; font-weight: 500; color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  h1 { font-size: 18px; font-weight: 500; letter-spacing: -0.3px; }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .clock {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+
+  /* === INDEX CARDS === */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .card-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .card-desc {
+    font-size: 10px;
+    color: var(--hint);
+    margin-bottom: 18px;
+  }
+
+  .card-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 13px;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
+  }
+
+  .link-btn:hover {
+    border-color: var(--border2);
+    background: #222736;
+  }
+
+  .link-btn .lbl { font-size: 12px; color: var(--muted); }
+  .link-btn .arr { color: var(--hint); font-size: 14px; }
+  .link-btn:hover .arr { color: var(--blue); }
+
+  .link-btn.primary {
+    border-color: rgba(59,91,219,0.4);
+    background: rgba(59,91,219,0.1);
+  }
+  .link-btn.primary:hover { background: rgba(59,91,219,0.18); }
+  .link-btn.primary .lbl { color: #8fa8ff; }
+
+  /* === INFO ROW === */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .info-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .info-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .info-text {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .pill {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .pill.g { background: rgba(34,211,160,0.12); color: var(--green); }
+  .pill.a { background: rgba(251,191,36,0.12); color: var(--amber); }
+  .pill.r { background: rgba(248,113,113,0.12); color: var(--red); }
+
+  /* === TIP BOX === */
+  .tip {
+    background: rgba(59,91,219,0.08);
+    border: 1px solid rgba(59,91,219,0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: #8fa8ff;
+    line-height: 1.7;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .tip strong { color: #aabbff; }
+
+  /* === OPEN ALL BUTTON === */
+  .open-all-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .open-all-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 36px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: -0.2px;
+  }
+
+  .open-all-btn:hover { background: #2f4cc4; }
+  .open-all-btn:active { transform: scale(0.98); }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--hint);
+    margin-top: 8px;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">VOL</div>
+    <div>
+      <h1>Volatilität Dashboard</h1>
+      <p class="subtitle">VIX · VVIX · VDAX-New</p>
+    </div>
+  </div>
+  <div class="clock" id="clock">--:--:--</div>
+</header>
+
+<div class="tip">
+  <div class="tip-icon">💡</div>
+  <div>
+    <strong>So funktioniert es:</strong> Klicke auf einen der Links unten – die Seite öffnet sich direkt in Safari mit dem aktuellen Kurs.
+    Oder klicke <strong>"Alle drei öffnen"</strong> um alle auf einmal zu starten.
+    Safari fragt beim ersten Mal eventuell, ob neue Tabs erlaubt sind – bitte bestätigen.
+  </div>
+</div>
+
+<div class="cards">
+
+  <div class="card">
+    <div class="card-stripe"></div>
+    <div class="card-name">VIX</div>
+    <div class="card-desc">CBOE Volatility Index · S&amp;P 500 · USA</div>
+    <div class="card-links">
+      <a class="link-btn primary" href="https://finance.yahoo.com/quote/%5EVIX/" target="_blank">
+        <div><div style="font-size:13px;">Yahoo Finance</div><div class="lbl">Schnell &amp; übersichtlich</div></div>
+        <div class="arr">↗</div>
+      </a>
+      <a class="link-btn" href="https://www.cboe.com/tradable_products/vix/" target="_blank">
+        <div><div style="font-size:13px;">CBOE (offiziell)</div><div class="lbl">Original-Quelle</div></div>
+        <div class="arr">↗</div>
+      </a>
+      <a class="link-btn" href="https://www.marketwatch.com/investing/index/vix" target="_blank">
+        <div><div style="font-size:13px;">MarketWatch</div><div class="lbl">Mit Chart</div></div>
+        <div class="arr">↗</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-stripe" style="background:#8b5cf6;"></div>
+    <div class="card-name">VVIX</div>
+    <div class="card-desc">Volatility of VIX · CBOE · USA</div>
+    <div class="card-links">
+      <a class="link-btn primary" href="https://finance.yahoo.com/quote/%5EVVIX/" target="_blank">
+        <div><div style="font-size:13px;">Yahoo Finance</div><div class="lbl">Schnell &amp; übersichtlich</div></div>
+        <div class="arr">↗</div>
+      </a>
+      <a class="link-btn" href="https://www.cboe.com/us/indices/dashboard/vvix/" target="_blank">
+        <div><div style="font-size:13px;">CBOE (offiziell)</div><div class="lbl">Original-Quelle</div></div>
+        <div class="arr">↗</div>
+      </a>
+      <a class="link-btn" href="https://www.marketwatch.com/investing/index/vvix" target="_blank">
+        <div><div style="font-size:13px;">MarketWatch</div><div class="lbl">Mit Chart</div></div>
+        <div class="arr">↗</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-stripe" style="background:#22d3a0;"></div>
+    <div class="card-name">VDAX-New</div>
+    <div class="card-desc">DAX-Volatilität · Eurex · Deutschland</div>
+    <div class="card-links">
+      <a class="link-btn primary" href="https://finance.yahoo.com/quote/%5EVDAX-NEW/" target="_blank">
+        <div><div style="font-size:13px;">Yahoo Finance</div><div class="lbl">Schnell &amp; übersichtlich</div></div>
+        <div class="arr">↗</div>
+      </a>
+      <a class="link-btn" href="https://www.boerse-frankfurt.de/index/vdax-new" target="_blank">
+        <div><div style="font-size:13px;">Börse Frankfurt</div><div class="lbl">Deutsche Quelle</div></div>
+        <div class="arr">↗</div>
+      </a>
+      <a class="link-btn" href="https://www.onvista.de/index/VDAX-NEW" target="_blank">
+        <div><div style="font-size:13px;">onvista</div><div class="lbl">Mit Chart</div></div>
+        <div class="arr">↗</div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<div class="open-all-wrap">
+  <button class="open-all-btn" onclick="openAll()">
+    ↗ &nbsp;Alle drei gleichzeitig öffnen
+  </button>
+</div>
+
+<div class="info-grid">
+  <div class="info-box">
+    <div class="info-title">Was ist der VIX?</div>
+    <div class="info-text">Misst die erwartete Schwankung des S&amp;P 500 für die nächsten 30 Tage. Wird auch „Angst-Index" genannt – je höher, desto nervöser der Markt.</div>
+    <div class="pills">
+      <span class="pill g">&lt;15 Ruhig</span>
+      <span class="pill a">15–25 Normal</span>
+      <span class="pill r">&gt;30 Angst</span>
+    </div>
+  </div>
+  <div class="info-box">
+    <div class="info-title">Was ist der VVIX?</div>
+    <div class="info-text">Die „Volatilität der Volatilität" – zeigt wie stark der VIX selbst schwankt. Signalisiert Unsicherheit darüber, wie unsicher der Markt sein wird.</div>
+    <div class="pills">
+      <span class="pill g">&lt;80 Stabil</span>
+      <span class="pill a">80–120 Normal</span>
+      <span class="pill r">&gt;130 Extrem</span>
+    </div>
+  </div>
+  <div class="info-box">
+    <div class="info-title">Was ist der VDAX-New?</div>
+    <div class="info-text">Das deutsche Äquivalent zum VIX. Misst die erwartete Schwankung des DAX 40 für 30 Tage. Berechnet von Eurex/Deutsche Börse.</div>
+    <div class="pills">
+      <span class="pill g">&lt;15 Ruhig</span>
+      <span class="pill a">15–25 Normal</span>
+      <span class="pill r">&gt;30 Angst</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Keine automatische Datenabfrage · Kurse direkt von den verlinkten Seiten<br>
+  Nur zur Information · Keine Anlageberatung
+</footer>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function openAll() {
+    window.open('https://finance.yahoo.com/quote/%5EVIX/', '_blank');
+    setTimeout(() => window.open('https://finance.yahoo.com/quote/%5EVVIX/', '_blank'), 300);
+    setTimeout(() => window.open('https://finance.yahoo.com/quote/%5EVDAX-NEW/', '_blank'), 600);
+  }
+</script>
+
+</body>
+</html>

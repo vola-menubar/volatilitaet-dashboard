@@ -1,0 +1,9 @@
+# Virtuelle Python-Umgebung (groß, lässt sich mit requirements.txt neu bauen)
+.venv/
+# Von Python automatisch erzeugte Zwischendateien
+__pycache__/
+*.pyc
+# Logdateien
+*.log
+# macOS-Ordnerinfos
+.DS_Store

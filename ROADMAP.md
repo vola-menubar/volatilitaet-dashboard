@@ -1,0 +1,40 @@
+# Roadmap: Volatilität Dashboard
+
+**Ziel:** Die Menüleisten-App später veröffentlichen, damit andere Mac-Nutzer sie installieren können.
+Grundlage: `CLAUDE.md` (Projektüberblick), `Audit.md` (Code-Review vom 19.12.2026), Wunsch des Benutzers.
+Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = mehrere Sitzungen oder Kosten.
+
+## Erledigt
+- [x] Code-Review mit Audit (`Audit.md`)
+- [x] Kaputte Werte werden abgefangen, Ersatzquelle springt ein (Audit 1, 2, 13)
+- [x] Abruf alle 5 Minuten statt jede Minute (Audit 3)
+- [x] Paket-Versionen festgelegt (Audit 4)
+- [x] Werte mit Google Finance verglichen: stimmen
+
+## Als Nächstes: App stabil machen
+- [ ] Fehler ins Log schreiben, damit man Ausfälle versteht (Audit 5) · klein · `datenquellen.py`
+- [ ] Nur ein Abruf gleichzeitig, mit Lock (Audit 3, 6) · klein · `menuleiste.py`
+- [ ] Doppelstart-Schutz in der App selbst statt per `pgrep` (Audit 9) · klein · `menuleiste.py`
+- [ ] Ersatzquelle Yahoo: `previousClose` statt `chartPreviousClose` (Audit 8) · klein · `datenquellen.py`
+- [ ] Zeitzone bei onvista absichern (Audit 14) · klein · `datenquellen.py`
+
+## Später: Vorbereitung zur Veröffentlichung
+- [ ] **Nutzungsbedingungen klären:** Yahoo und onvista sind inoffizielle Schnittstellen. Für eine Veröffentlichung prüfen, ob das erlaubt ist, oder eine offizielle (evtl. kostenpflichtige) Datenquelle suchen (Audit 18) · mittel
+- [ ] **Hinweis „Keine Anlageberatung, Kurse verzögert“** in der App (Audit 16) · klein · `menuleiste.py`
+- [ ] **Echte App bauen** mit `py2app`, so dass andere kein Python installieren müssen · groß
+  - Achtung: Direkt aus einem App-Bundle gestartet war das Menüleisten-Symbol bisher unsichtbar (siehe `CLAUDE.md`). Das muss dafür gelöst werden.
+- [ ] Keine festen Pfade mehr (Projektordner, `~/Desktop`), Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
+- [ ] Ampel-Grenzwerte in der App einstellbar machen (jeder Nutzer hat eigene) · mittel · `ampel.py`, `menuleiste.py`
+- [ ] Logdatei begrenzen (Audit 17) · klein
+- [ ] Projekt in **Git** verwalten (Versionsgeschichte, Änderungen rückgängig machen) · klein
+- [ ] `README.md` (was die App kann, Installation) und eine **Lizenz** wählen (z. B. MIT) · klein
+
+## Veröffentlichen
+- [ ] Apple-Entwicklerkonto (ca. 99 €/Jahr), App **signieren und notarisieren**. Ohne das blockiert macOS die App bei anderen Nutzern · groß
+- [ ] Veröffentlichen, z. B. als Download auf GitHub · mittel
+
+## Ideen / vielleicht
+- [ ] Mitteilung, wenn ein Index die Ampelstufe wechselt (z. B. VIX über 30)
+- [ ] Kompakte Anzeige in der Menüleiste, nur Punkte und Werte (Audit 20)
+- [ ] „Aktualisiere …“ anzeigen, während ein Abruf läuft (Audit 19)
+- [ ] Automatisch beim Login starten (Einstellung)

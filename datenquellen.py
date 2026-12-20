@@ -1,0 +1,77 @@
+"""Holt die aktuellen Werte von VIX, VVIX und VDAX-New.
+
+Für jeden Index gibt es eine Liste von Quellen. Sie werden der Reihe nach
+probiert, bis eine funktioniert (Ersatzquelle = "Fallback").
+"""
+
+import math
+from datetime import datetime, timezone
+
+import requests
+import yfinance as yf
+
+HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari/605.1.15"}
+
+
+# Jede Funktion gibt zurück: (aktueller Wert, Vortageswert, Zeitpunkt des Kurses)
+
+def hole_yfinance(ticker):
+    info = yf.Ticker(ticker).info
+    zeit = datetime.fromtimestamp(info["regularMarketTime"], tz=timezone.utc)
+    return info["regularMarketPrice"], info["regularMarketPreviousClose"], zeit
+
+
+def hole_yahoo_direkt(ticker):
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+    antwort = requests.get(url, headers=HEADERS, timeout=10)
+    antwort.raise_for_status()
+    meta = antwort.json()["chart"]["result"][0]["meta"]
+    zeit = datetime.fromtimestamp(meta["regularMarketTime"], tz=timezone.utc)
+    return meta["regularMarketPrice"], meta["chartPreviousClose"], zeit
+
+
+def hole_onvista(isin):
+    url = f"https://api.onvista.de/api/v1/indices/ISIN:{isin}/snapshot"
+    antwort = requests.get(url, headers=HEADERS, timeout=10)
+    antwort.raise_for_status()
+    kurs = antwort.json()["quote"]
+    zeit = datetime.fromisoformat(kurs["datetimeLast"])
+    return kurs["last"], kurs["previousLast"], zeit
+
+
+# Reihenfolge = Priorität: die erste Quelle wird zuerst probiert.
+QUELLEN = {
+    "VIX": [
+        ("Yahoo (yfinance)", hole_yfinance, "^VIX"),
+        ("Yahoo (direkt)", hole_yahoo_direkt, "^VIX"),
+    ],
+    "VVIX": [
+        ("Yahoo (yfinance)", hole_yfinance, "^VVIX"),
+        ("Yahoo (direkt)", hole_yahoo_direkt, "^VVIX"),
+    ],
+    "VDAX-New": [
+        ("onvista", hole_onvista, "DE000A0DMX99"),
+    ],
+}
+
+
+def pruefe_zahl(zahl):
+    """Löst einen Fehler aus, wenn zahl keine brauchbare positive Zahl ist."""
+    if not isinstance(zahl, (int, float)) or not math.isfinite(zahl) or zahl <= 0:
+        raise ValueError(f"Ungültiger Wert: {zahl!r}")
+
+
+def hole_wert(index):
+    """Probiert alle Quellen eines Index. Gibt ein Dictionary zurück oder None."""
+    for name, funktion, parameter in QUELLEN[index]:
+        try:
+            wert, vortag, zeit = funktion(parameter)
+            # Kaputte Werte (None, NaN, 0) -> Fehler -> nächste Quelle probieren.
+            pruefe_zahl(wert)
+            pruefe_zahl(vortag)
+            if not isinstance(zeit, datetime):
+                raise ValueError(f"Ungültige Zeit: {zeit!r}")
+            return {"wert": wert, "vortag": vortag, "zeit": zeit, "quelle": name}
+        except Exception:
+            continue  # diese Quelle hat nicht geklappt -> nächste probieren
+    return None
