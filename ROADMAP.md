@@ -15,8 +15,8 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 - [x] Fehler ins Log schreiben, damit man Ausfälle versteht (Audit 5) · klein · `datenquellen.py`
 - [x] Nur ein Abruf gleichzeitig, mit Lock (Audit 3, 6) · klein · `menuleiste.py`
 - [x] Doppelstart-Schutz in der App selbst statt per `pgrep` (Audit 9) · klein · `menuleiste.py`
-- [ ] Ersatzquelle Yahoo: `previousClose` statt `chartPreviousClose` (Audit 8) · klein · `datenquellen.py`
-- [ ] Zeitzone bei onvista absichern (Audit 14) · klein · `datenquellen.py`
+- [x] Ersatzquelle Yahoo: `previousClose` statt `chartPreviousClose` (Audit 8) · klein · `datenquellen.py`
+- [x] Zeitzone bei onvista absichern (Audit 14) · klein · `datenquellen.py`
 
 ## Später: Vorbereitung zur Veröffentlichung
 - [ ] **Nutzungsbedingungen klären:** Yahoo und onvista sind inoffizielle Schnittstellen. Für eine Veröffentlichung prüfen, ob das erlaubt ist, oder eine offizielle (evtl. kostenpflichtige) Datenquelle suchen (Audit 18) · mittel

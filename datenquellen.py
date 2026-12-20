@@ -26,12 +26,15 @@ def hole_yfinance(ticker):
 
 
 def hole_yahoo_direkt(ticker):
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+    # range=1d ausdrücklich: Zeitraum "1 Tag", damit der Vortageswert stimmt.
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1d"
     antwort = requests.get(url, headers=HEADERS, timeout=10)
     antwort.raise_for_status()
     meta = antwort.json()["chart"]["result"][0]["meta"]
     zeit = datetime.fromtimestamp(meta["regularMarketTime"], tz=timezone.utc)
-    return meta["regularMarketPrice"], meta["chartPreviousClose"], zeit
+    # previousClose = Schlusskurs vom Vortag; chartPreviousClose nur als Ersatz.
+    vortag = meta.get("previousClose") or meta["chartPreviousClose"]
+    return meta["regularMarketPrice"], vortag, zeit
 
 
 def hole_onvista(isin):
@@ -40,6 +43,9 @@ def hole_onvista(isin):
     antwort.raise_for_status()
     kurs = antwort.json()["quote"]
     zeit = datetime.fromisoformat(kurs["datetimeLast"])
+    # Fehlt die Zeitzone, wäre die Uhrzeit um 1–2 Stunden falsch -> als UTC lesen.
+    if zeit.tzinfo is None:
+        zeit = zeit.replace(tzinfo=timezone.utc)
     return kurs["last"], kurs["previousLast"], zeit
 
 
