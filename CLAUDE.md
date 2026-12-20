@@ -9,7 +9,7 @@ Volatilität Dashboard für **VIX**, **VVIX** und **VDAX-New**. Drei Oberfläche
 - **Streamlit-App** (`app.py`): Browser-Dashboard.
 - `Volatilitaet-Dashboard-2.html`: ältere, statische Link-Sammlung ohne Datenabruf.
 
-Kein Git-Repository, keine Unit-Tests.
+Git-Repository (Branch `main`, Platzhalter-Name/-E-Mail nur lokal im Repo gesetzt), keine Unit-Tests.
 
 ## Befehle
 
