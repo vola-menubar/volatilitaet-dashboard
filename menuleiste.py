@@ -4,6 +4,7 @@ Starten im Terminal:
     .venv/bin/python menuleiste.py
 """
 
+import logging
 import threading
 
 import rumps
@@ -93,6 +94,8 @@ class VolatilitaetApp(rumps.App):
 
 
 if __name__ == "__main__":
+    # Log-Meldungen mit Datum und Uhrzeit ausgeben (landen in der Logdatei).
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     # Kein Symbol im Dock anzeigen – die App lebt nur in der Menüleiste.
     NSApplication.sharedApplication().setActivationPolicy_(NSApplicationActivationPolicyAccessory)
     VolatilitaetApp().run()

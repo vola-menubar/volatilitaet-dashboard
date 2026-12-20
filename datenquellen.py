@@ -4,11 +4,15 @@ Für jeden Index gibt es eine Liste von Quellen. Sie werden der Reihe nach
 probiert, bis eine funktioniert (Ersatzquelle = "Fallback").
 """
 
+import logging
 import math
 from datetime import datetime, timezone
 
 import requests
 import yfinance as yf
+
+# Logger für diese Datei: Meldungen landen im Log der App.
+log = logging.getLogger(__name__)
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari/605.1.15"}
 
@@ -72,6 +76,9 @@ def hole_wert(index):
             if not isinstance(zeit, datetime):
                 raise ValueError(f"Ungültige Zeit: {zeit!r}")
             return {"wert": wert, "vortag": vortag, "zeit": zeit, "quelle": name}
-        except Exception:
-            continue  # diese Quelle hat nicht geklappt -> nächste probieren
+        except Exception as fehler:
+            # Fehler ins Log schreiben, dann nächste Quelle probieren.
+            log.warning("%s: Quelle %s fehlgeschlagen: %r", index, name, fehler)
+            continue
+    log.error("%s: keine Quelle hat funktioniert", index)
     return None
