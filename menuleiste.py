@@ -38,6 +38,9 @@ class VolatilitaetApp(rumps.App):
 
         # Neue Daten werden hier abgelegt, sobald der Hintergrund-Abruf fertig ist.
         self.neue_daten = None
+        # Sperre ("Lock"): verhindert, dass zwei Abrufe gleichzeitig laufen.
+        # Sie ist belegt vom Start des Abrufs, bis anzeigen() die Daten übernommen hat.
+        self.abruf_sperre = threading.Lock()
 
         # Timer 1: holt sofort und danach alle 5 Minuten neue Werte.
         # (Ein rumps.Timer löst direkt beim Start das erste Mal aus.)
@@ -46,18 +49,29 @@ class VolatilitaetApp(rumps.App):
         rumps.Timer(self.anzeigen, 1).start()
 
     def aktualisieren(self, _=None):
+        # Sperre belegen. Klappt das nicht, läuft schon ein Abruf -> nichts tun.
+        if not self.abruf_sperre.acquire(blocking=False):
+            logging.info("Abruf läuft schon, kein zweiter gestartet")
+            return
         # Der Abruf dauert ein paar Sekunden. Damit das Menü in der Zeit
         # nicht einfriert, läuft er in einem eigenen "Thread" (Hintergrund-Aufgabe).
         threading.Thread(target=self.abrufen, daemon=True).start()
 
     def abrufen(self):
-        self.neue_daten = {name: hole_wert(name) for name in INDIZES}
+        try:
+            self.neue_daten = {name: hole_wert(name) for name in INDIZES}
+        except Exception:
+            # Unerwarteter Fehler: Sperre freigeben, sonst gäbe es nie wieder einen Abruf.
+            logging.exception("Abruf fehlgeschlagen")
+            self.abruf_sperre.release()
 
     def anzeigen(self, _):
         # Die Anzeige darf nur der Haupt-Thread ändern – deshalb passiert das hier.
         if self.neue_daten is None:
             return
         daten_alle, self.neue_daten = self.neue_daten, None
+        # Daten übernommen -> Sperre freigeben, der nächste Abruf darf starten.
+        self.abruf_sperre.release()
 
         titel_teile = []
         for name, daten in daten_alle.items():
