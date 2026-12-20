@@ -36,7 +36,7 @@ Headless-Test der App: `streamlit.testing.v1.AppTest.from_file("app.py").run()`.
   - Nach Verschieben des Projekts oder Änderung am Icon `desktop_app_erstellen.sh` neu ausführen.
 - `Menüleiste starten.command` startet per `nohup` aus dem Terminal (sichtbar, weil das Terminal als verantwortliche App gilt) und loggt nach `menuleiste.log`.
 - Läuft schon eine Instanz, zeigen beide Startwege eine macOS-Mitteilung per `osascript`. Die kommt nur an, wenn Mitteilungen für den Skript-Editor erlaubt sind.
-- Doppelstart-Schutz: `pgrep -f "/Python .*menuleiste[.]py$"`. Das venv-Python läuft als `.../Python.app/Contents/MacOS/Python` mit großem P. Ein lockereres Muster trifft auch Shell-Befehle, die den Text enthalten.
+- Doppelstart-Schutz: `nur_einmal_starten()` in `menuleiste.py` sperrt `~/Library/Application Support/Volatilitaet/menuleiste.lock` per `fcntl.flock` (zweite Kopie zeigt Mitteilung und beendet sich). Das App-Startskript prüft zusätzlich per `launchctl print`, ob der Auftrag läuft, weil `bootout` die laufende App beenden würde.
 - `test_quellen.py` ist ein eigenständiges Diagnose-Skript (dupliziert bewusst die Quellfunktionen, testet auch nicht funktionierende Quellen).
 - `.streamlit/config.toml`: `headless = true` (verhindert E-Mail-Abfrage beim Start; der Browser wird von der `.command`-Datei geöffnet).
 

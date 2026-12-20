@@ -65,14 +65,16 @@ EOF
 # der Text landet genau so in der Datei.
 cat > "$APP/Contents/MacOS/Volatilitaet" <<'EOF'
 #!/bin/zsh
-# Nicht doppelt starten, falls die App schon läuft
-if pgrep -f "/Python .*menuleiste[.]py$" > /dev/null; then
+LABEL="gui/$(id -u)/local.volatilitaet.menuleiste"
+# Läuft der Auftrag schon? Dann nicht neu übergeben ("bootout" würde die laufende App beenden).
+# Eine aus dem Terminal gestartete Kopie erkennt menuleiste.py selbst (Sperrdatei).
+if launchctl print "$LABEL" 2>/dev/null | grep -q $'^\tstate = running'; then
   osascript -e 'display notification "Läuft bereits – schau oben rechts in der Menüleiste." with title "Volatilität"'
   exit 0
 fi
 # Alten (beendeten) Auftrag entfernen und neu an macOS übergeben -> startet die App
 AUFTRAG="$(dirname "$0")/../Resources/menuleiste.plist"
-launchctl bootout "gui/$(id -u)/local.volatilitaet.menuleiste" 2>/dev/null
+launchctl bootout "$LABEL" 2>/dev/null
 launchctl bootstrap "gui/$(id -u)" "$AUFTRAG"
 EOF
 chmod +x "$APP/Contents/MacOS/Volatilitaet"

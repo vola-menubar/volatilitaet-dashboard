@@ -4,7 +4,11 @@ Starten im Terminal:
     .venv/bin/python menuleiste.py
 """
 
+import fcntl
 import logging
+import os
+import subprocess
+import sys
 import threading
 
 import rumps
@@ -15,6 +19,30 @@ from datenquellen import hole_wert
 
 AKTUALISIEREN_ALLE = 300  # Sekunden
 KURZNAMEN = {"VIX": "VIX", "VVIX": "VVIX", "VDAX-New": "VDAX"}
+
+
+# Sperrdatei für den Doppelstart-Schutz (in ~/Library, dort darf auch launchd schreiben)
+SPERR_ORDNER = os.path.expanduser("~/Library/Application Support/Volatilitaet")
+
+
+def nur_einmal_starten():
+    """Beendet das Programm, falls schon eine andere Kopie läuft.
+
+    Die erste Kopie sperrt eine Datei ("flock"). Eine zweite bekommt die Sperre
+    nicht und beendet sich. Endet die erste Kopie (auch bei Absturz), gibt macOS
+    die Sperre automatisch frei.
+    """
+    os.makedirs(SPERR_ORDNER, exist_ok=True)
+    datei = open(os.path.join(SPERR_ORDNER, "menuleiste.lock"), "w")
+    try:
+        fcntl.flock(datei, fcntl.LOCK_EX | fcntl.LOCK_NB)  # NB = nicht warten
+    except BlockingIOError:
+        logging.info("Läuft bereits, zweite Kopie beendet sich")
+        subprocess.run(["osascript", "-e",
+            'display notification "Läuft bereits – schau oben rechts in der Menüleiste." '
+            'with title "Volatilität"'])
+        sys.exit(0)
+    return datei  # Datei muss offen bleiben, solange die App läuft
 
 
 def nichts_tun(_):
@@ -110,6 +138,7 @@ class VolatilitaetApp(rumps.App):
 if __name__ == "__main__":
     # Log-Meldungen mit Datum und Uhrzeit ausgeben (landen in der Logdatei).
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    sperre = nur_einmal_starten()
     # Kein Symbol im Dock anzeigen – die App lebt nur in der Menüleiste.
     NSApplication.sharedApplication().setActivationPolicy_(NSApplicationActivationPolicyAccessory)
     VolatilitaetApp().run()
