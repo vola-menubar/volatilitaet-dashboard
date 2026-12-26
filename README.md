@@ -47,6 +47,11 @@ To quit, click the values in the menu bar and choose "Quit".
 
 These are unofficial interfaces and may change or stop working at any time.
 
+- This project is **not affiliated** with Yahoo, onvista, Cboe or Deutsche Börse.
+- The app has no server of its own: each user's Mac fetches the data directly. The app does not redistribute any data.
+- The data belongs to its providers. Use it for **personal, non-commercial purposes only** and follow the terms of use of Yahoo and onvista.
+- VIX® and VVIX® are trademarks of Cboe Exchange, Inc. VDAX-NEW® is a trademark of Deutsche Börse AG.
+
 ## Disclaimer
 
 Prices are delayed (approx. 15 minutes). This app is **not investment advice**. No guarantee for correctness or availability of the data.
@@ -101,6 +106,11 @@ Beenden: in der Menüleiste auf die Werte klicken → „Beenden“.
 - VDAX-New: onvista
 
 Das sind inoffizielle Schnittstellen. Sie können sich jederzeit ändern oder ausfallen.
+
+- Dieses Projekt ist **nicht verbunden** mit Yahoo, onvista, Cboe oder der Deutschen Börse.
+- Die App hat keinen eigenen Server: Jeder Mac ruft die Daten selbst ab. Die App gibt keine Daten weiter.
+- Die Daten gehören ihren Anbietern. Nutze sie **nur privat und nicht kommerziell** und beachte die Nutzungsbedingungen von Yahoo und onvista.
+- VIX® und VVIX® sind Marken der Cboe Exchange, Inc. VDAX-NEW® ist eine Marke der Deutschen Börse AG.
 
 ## Hinweis
 
