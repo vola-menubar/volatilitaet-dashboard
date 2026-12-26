@@ -35,6 +35,7 @@ Headless-Test der App: `streamlit.testing.v1.AppTest.from_file("app.py").run()`.
   - launchd darf nicht auf `~/Desktop` zugreifen (Ausstiegscode 78 bei `WorkingDirectory` bzw. Logpfad dort, 1 bei `zsh -c cd …`). Deshalb Python mit absoluten Pfaden und Log nach `~/Library/Logs/Volatilitaet.log`.
   - Code in der App auf `~/Desktop` lesen darf launchd (getestet). Start vom Schreibtisch und aus `/Applications` getestet.
   - Nach Änderung am Code oder Icon `desktop_app_erstellen.sh` neu ausführen.
+- `setup.py` (py2app, Versuch): baut `dist/Volatilitaet.app` mit eingebautem Python; dort ist das Menüleisten-Symbol auch ohne launchd sichtbar. App-/Programmname ohne „ä“ (sonst scheitert `codesign`), Anzeige per `CFBundleDisplayName`. Python 3.15: `_math_integer` und `cmath` müssen in `includes`.
 - `Menüleiste starten.command` startet per `nohup` aus dem Terminal (sichtbar, weil das Terminal als verantwortliche App gilt) und loggt nach `menuleiste.log`.
 - Läuft schon eine Instanz, zeigen beide Startwege eine macOS-Mitteilung per `osascript`. Die kommt nur an, wenn Mitteilungen für den Skript-Editor erlaubt sind.
 - Doppelstart-Schutz: `nur_einmal_starten()` in `menuleiste.py` sperrt `~/Library/Application Support/Volatilitaet/menuleiste.lock` per `fcntl.flock` (zweite Kopie zeigt Mitteilung und beendet sich). Das App-Startskript prüft zusätzlich per `launchctl print`, ob der Auftrag läuft, weil `bootout` die laufende App beenden würde.

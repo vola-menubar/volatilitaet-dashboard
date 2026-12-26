@@ -7,3 +7,6 @@ __pycache__/
 *.log
 # macOS-Ordnerinfos
 .DS_Store
+# Ergebnis von py2app (lässt sich mit setup.py neu bauen)
+build/
+dist/
