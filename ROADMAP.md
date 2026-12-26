@@ -26,7 +26,7 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
   - Achtung: Direkt aus einem App-Bundle gestartet war das Menüleisten-Symbol bisher unsichtbar (siehe `CLAUDE.md`). Das muss dafür gelöst werden.
 - [ ] Keine festen Pfade mehr (Projektordner, `~/Desktop`), Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
 - [ ] Ampel-Grenzwerte in der App einstellbar machen (jeder Nutzer hat eigene) · mittel · `ampel.py`, `menuleiste.py`
-- [ ] Logdatei begrenzen (Audit 17) · klein
+- [x] Logdatei begrenzen (Audit 17) · klein
 - [x] Projekt in **Git** verwalten (Versionsgeschichte, Änderungen rückgängig machen) · klein
 - [ ] `README.md` (was die App kann, Installation) und eine **Lizenz** wählen (z. B. MIT) · klein
 

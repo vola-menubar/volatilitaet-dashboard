@@ -7,6 +7,7 @@ Starten im Terminal:
 import fcntl
 import logging
 import os
+import stat
 import subprocess
 import sys
 import threading
@@ -24,6 +25,39 @@ KURZNAMEN = {"VIX": "VIX", "VVIX": "VVIX", "VDAX-New": "VDAX"}
 
 # Sperrdatei für den Doppelstart-Schutz (in ~/Library, dort darf auch launchd schreiben)
 SPERR_ORDNER = os.path.expanduser("~/Library/Application Support/Volatilitaet")
+
+
+# Logdatei begrenzen: ab dieser Größe werden beim Start alte Zeilen gelöscht.
+LOG_MAX = 1_000_000      # 1 MB
+LOG_BEHALTEN = 200_000   # so viel vom Ende (neueste Zeilen) bleibt stehen
+
+
+def log_kuerzen():
+    """Kürzt die Logdatei beim Start, wenn sie zu groß ist.
+
+    Das Startskript leitet die Ausgabe (stderr) in die Logdatei um. Deshalb
+    kürzen wir genau die Datei, in die stderr gerade schreibt – egal ob
+    ~/Library/Logs/Volatilitaet.log oder menuleiste.log.
+    """
+    try:
+        fd = sys.stderr.fileno()
+        info = os.fstat(fd)
+        # Nur echte Dateien kürzen (nicht das Terminal-Fenster), und nur,
+        # wenn angehängt wird (O_APPEND) – sonst entstünden Lücken in der Datei.
+        if not stat.S_ISREG(info.st_mode) or not fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_APPEND:
+            return
+        if info.st_size <= LOG_MAX:
+            return
+        # stderr ist nur zum Schreiben offen -> Pfad holen und zum Lesen öffnen
+        pfad = fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\0")
+        with open(pfad, "rb") as datei:
+            datei.seek(info.st_size - LOG_BEHALTEN)
+            ende = datei.read()
+        ende = ende[ende.find(b"\n") + 1:]  # angeschnittene erste Zeile weglassen
+        os.ftruncate(fd, 0)
+        os.write(fd, b"--- Log gekuerzt, aeltere Eintraege geloescht ---\n" + ende)
+    except Exception as fehler:
+        print(f"Log kürzen fehlgeschlagen: {fehler!r}", file=sys.stderr)
 
 
 def nur_einmal_starten():
@@ -139,6 +173,7 @@ class VolatilitaetApp(rumps.App):
 
 
 if __name__ == "__main__":
+    log_kuerzen()
     # Log-Meldungen mit Datum und Uhrzeit ausgeben (landen in der Logdatei).
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     sperre = nur_einmal_starten()
