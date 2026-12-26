@@ -35,7 +35,7 @@ python3 -m venv .venv
 ## Usage
 
 - **Menu bar app:** double-click `Menüleiste starten.command`, or run `.venv/bin/python menuleiste.py`
-- **Desktop app:** run `./desktop_app_erstellen.sh` once. It creates `Volatilität.app` on your desktop (or use `./desktop_app_erstellen.sh /Applications`). The app no longer needs the project folder and can be moved.
+- **Standalone app:** run `./app_bauen.sh`. It builds `dist/Volatilitaet.app` with py2app (Python included). `./app_bauen.sh /Applications` also copies it to your Applications folder.
 - **Browser dashboard:** double-click `Dashboard starten.command`, or run `.venv/bin/streamlit run app.py`
 
 To quit, click the values in the menu bar and choose "Quit".
@@ -95,7 +95,7 @@ python3 -m venv .venv
 ## Benutzung
 
 - **Menüleisten-App:** Doppelklick auf `Menüleiste starten.command` oder `.venv/bin/python menuleiste.py`
-- **Schreibtisch-App:** einmal `./desktop_app_erstellen.sh` ausführen. Das legt `Volatilität.app` auf dem Schreibtisch an (oder `./desktop_app_erstellen.sh /Applications` für den Ordner Programme). Die App braucht den Projektordner danach nicht mehr und lässt sich verschieben.
+- **Eigenständige App:** `./app_bauen.sh` ausführen. Das baut `dist/Volatilitaet.app` mit py2app (Python ist enthalten). `./app_bauen.sh /Applications` kopiert sie zusätzlich in den Ordner Programme.
 - **Dashboard im Browser:** Doppelklick auf `Dashboard starten.command` oder `.venv/bin/streamlit run app.py`
 
 Beenden: in der Menüleiste auf die Werte klicken → „Beenden“.

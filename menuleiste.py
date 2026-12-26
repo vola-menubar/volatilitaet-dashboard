@@ -23,7 +23,7 @@ AKTUALISIEREN_ALLE = 300  # Sekunden
 KURZNAMEN = {"VIX": "VIX", "VVIX": "VVIX", "VDAX-New": "VDAX"}
 
 
-# Sperrdatei für den Doppelstart-Schutz (in ~/Library, dort darf auch launchd schreiben)
+# Sperrdatei für den Doppelstart-Schutz (in ~/Library: dort darf jede App schreiben)
 SPERR_ORDNER = os.path.expanduser("~/Library/Application Support/Volatilitaet")
 
 
@@ -58,6 +58,27 @@ def log_kuerzen():
         os.write(fd, b"--- Log gekuerzt, aeltere Eintraege geloescht ---\n" + ende)
     except Exception as fehler:
         print(f"Log kürzen fehlgeschlagen: {fehler!r}", file=sys.stderr)
+
+
+LOG_DATEI = os.path.expanduser("~/Library/Logs/Volatilitaet.log")
+
+
+def log_umleiten():
+    """Leitet in der fertigen App (py2app) alle Ausgaben in die Logdatei um.
+
+    Beim Start über ein Skript erledigt das Skript die Umleitung. Die py2app-App
+    startet ohne Skript, deshalb übernimmt das hier Python selbst.
+    """
+    if getattr(sys, "frozen", None) != "macosx_app":  # nur in der py2app-App
+        return
+    os.makedirs(os.path.dirname(LOG_DATEI), exist_ok=True)
+    # O_APPEND: immer ans Ende schreiben (so erwartet es auch log_kuerzen)
+    fd = os.open(LOG_DATEI, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.dup2(fd, 1)  # 1 = Standardausgabe (stdout)
+    os.dup2(fd, 2)  # 2 = Fehlerausgabe (stderr)
+    os.close(fd)
 
 
 def nur_einmal_starten():
@@ -173,6 +194,7 @@ class VolatilitaetApp(rumps.App):
 
 
 if __name__ == "__main__":
+    log_umleiten()
     log_kuerzen()
     # Log-Meldungen mit Datum und Uhrzeit ausgeben (landen in der Logdatei).
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

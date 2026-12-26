@@ -10,3 +10,5 @@ __pycache__/
 # Ergebnis von py2app (lässt sich mit setup.py neu bauen)
 build/
 dist/
+# Bau-Umgebung für py2app (wird von app_bauen.sh angelegt)
+.venv-bau/

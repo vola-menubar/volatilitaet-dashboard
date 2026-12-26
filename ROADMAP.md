@@ -25,10 +25,13 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 - [x] **Mehrsprachig** (Deutsch + Englisch, je nach Mac-Sprache; sonst Englisch): alle Texte in eine eigene Datei · mittel · `menuleiste.py`, `ampel.py`
 - [ ] **Echte App bauen** mit `py2app`, so dass andere kein Python installieren müssen · groß
   - [x] Versuch 26.12.2026: `setup.py` angelegt. Test-App startet per Doppelklick, Menüleisten-Symbol **sichtbar** (ohne launchd-Umweg). Größe ca. 190 MB
-  - [ ] Bau-Skript (eigene Bau-Umgebung, `python setup.py py2app`), `desktop_app_erstellen.sh` ablösen
-  - [ ] Doppelstart-Mitteilung, Log (`~/Library/Logs`) und Sprache in der py2app-App prüfen
+  - [x] Bau-Skript `app_bauen.sh` (eigene Bau-Umgebung `.venv-bau`, Ergebnis `dist/Volatilitaet.app`)
+  - [x] Log: py2app-App leitet selbst nach `~/Library/Logs/Volatilitaet.log` um (`log_umleiten()`). Doppelstart-Schutz greift
+  - [x] ~~Mitteilung bei erneutem Doppelklick~~ · Entscheidung: so lassen (es startet keine zweite Kopie)
+  - [ ] Englische Texte in der py2app-App einmal von Hand ansehen (`VOLA_SPRACHE=en`)
+  - [x] Alte App und `desktop_app_erstellen.sh` entfernt, `~/Desktop/Volatilitaet.app` ist jetzt die py2app-App
   - [ ] Optional kleiner machen (yfinance zieht pandas/numpy mit; evtl. nur Yahoo-Chart-API direkt nutzen)
-- [x] Keine festen Pfade mehr: Code in der App, Python-Umgebung in `~/Library/Application Support`, App verschiebbar, Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
+- [x] Keine festen Pfade mehr: Code in der App, Python-Umgebung in `~/Library/Application Support`, App verschiebbar, Log nach `~/Library/Logs` · mittel (inzwischen durch py2app ersetzt)
 - [x] ~~Ampel-Grenzwerte in der App einstellbar machen~~ · Entscheidung 26.12.2026: nicht umsetzen, feste Werte aus `ampel.py` bleiben (App einfach halten)
 - [x] Logdatei begrenzen (Audit 17) · klein
 - [x] Projekt in **Git** verwalten (Versionsgeschichte, Änderungen rückgängig machen) · klein
