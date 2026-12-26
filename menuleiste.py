@@ -16,6 +16,7 @@ from AppKit import NSApplication, NSApplicationActivationPolicyAccessory
 
 from ampel import INDIZES, ampel
 from datenquellen import hole_wert
+from texte import stufe_uebersetzen, t
 
 AKTUALISIEREN_ALLE = 300  # Sekunden
 KURZNAMEN = {"VIX": "VIX", "VVIX": "VVIX", "VDAX-New": "VDAX"}
@@ -39,8 +40,7 @@ def nur_einmal_starten():
     except BlockingIOError:
         logging.info("Läuft bereits, zweite Kopie beendet sich")
         subprocess.run(["osascript", "-e",
-            'display notification "Läuft bereits – schau oben rechts in der Menüleiste." '
-            'with title "Volatilität"'])
+            f'display notification "{t("laeuft_bereits")}" with title "{t("mitteilung_titel")}"'])
         sys.exit(0)
     return datei  # Datei muss offen bleiben, solange die App läuft
 
@@ -51,21 +51,21 @@ def nichts_tun(_):
 
 class VolatilitaetApp(rumps.App):
     def __init__(self):
-        super().__init__("Volatilität", title="Vola …", quit_button="Beenden")
+        super().__init__("Volatilität", title="Vola …", quit_button=t("beenden"))
 
         # Pro Index zwei Menüzeilen: Wert und Stand/Quelle
         self.zeilen = {}
         for name in INDIZES:
-            wert_zeile = rumps.MenuItem(f"{name}: wird geladen …", callback=nichts_tun)
+            wert_zeile = rumps.MenuItem(t("laden", name=name), callback=nichts_tun)
             info_zeile = rumps.MenuItem("", callback=nichts_tun)
             self.zeilen[name] = (wert_zeile, info_zeile)
             self.menu.add(wert_zeile)
             self.menu.add(info_zeile)
             self.menu.add(rumps.separator)
-        self.menu.add(rumps.MenuItem("Jetzt aktualisieren", callback=self.aktualisieren))
+        self.menu.add(rumps.MenuItem(t("aktualisieren"), callback=self.aktualisieren))
         # Hinweis ganz unten. Ohne callback erscheint die Zeile grau (nur zur Info).
         self.menu.add(rumps.separator)
-        self.menu.add(rumps.MenuItem("Kurse ca. 15 Min. verzögert · keine Anlageberatung"))
+        self.menu.add(rumps.MenuItem(t("hinweis")))
 
         # Neue Daten werden hier abgelegt, sobald der Hintergrund-Abruf fertig ist.
         self.neue_daten = None
@@ -110,30 +110,30 @@ class VolatilitaetApp(rumps.App):
             kurz = KURZNAMEN.get(name, name)
             if daten is None:
                 titel_teile.append(f"⚪️{kurz} –")
-                wert_zeile.title = f"{name}: nicht verfügbar"
-                info_zeile.title = "   Alle Quellen ausgefallen"
+                wert_zeile.title = t("nicht_verfuegbar", name=name)
+                info_zeile.title = t("alle_ausgefallen")
                 continue
 
             # Jeder Index einzeln abgesichert: Ein Fehler hier blockiert
             # nicht mehr die anderen Indizes und den Titel in der Menüleiste.
             try:
-                stufe = ampel(daten["wert"], INDIZES[name]["stufen"])
+                stufe = stufe_uebersetzen(ampel(daten["wert"], INDIZES[name]["stufen"]))
                 punkt = stufe.split()[0]  # nur das farbige Symbol, z. B. "🟡"
                 aenderung = daten["wert"] - daten["vortag"]
                 prozent = aenderung / daten["vortag"] * 100
-                stand = daten["zeit"].astimezone().strftime("%d.%m. %H:%M")
+                stand = daten["zeit"].astimezone().strftime(t("datumsformat"))
             except Exception as fehler:
                 print(f"Anzeigefehler bei {name}: {fehler!r}")
                 titel_teile.append(f"⚪️{kurz} –")
-                wert_zeile.title = f"{name}: fehlerhafte Daten"
-                info_zeile.title = f"   Quelle: {daten.get('quelle', '?')}"
+                wert_zeile.title = t("fehlerhaft", name=name)
+                info_zeile.title = t("quelle", quelle=daten.get("quelle", "?"))
                 continue
 
             titel_teile.append(f"{punkt}{kurz} {daten['wert']:.1f}")
             wert_zeile.title = (
                 f"{name}: {daten['wert']:.2f}  ({aenderung:+.2f} / {prozent:+.2f} %)  {stufe}"
             )
-            info_zeile.title = f"   Stand {stand} · {daten['quelle']}"
+            info_zeile.title = t("stand", stand=stand, quelle=daten["quelle"])
 
         self.title = "  ".join(titel_teile)
 

@@ -21,7 +21,7 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 ## Später: Vorbereitung zur Veröffentlichung
 - [ ] **Nutzungsbedingungen klären:** Yahoo und onvista sind inoffizielle Schnittstellen. Für eine Veröffentlichung prüfen, ob das erlaubt ist, oder eine offizielle (evtl. kostenpflichtige) Datenquelle suchen (Audit 18) · mittel
 - [x] **Hinweis „Keine Anlageberatung, Kurse verzögert“** in der App (Audit 16) · klein · `menuleiste.py`
-- [ ] **Mehrsprachig** (Deutsch + Englisch, je nach Mac-Sprache; sonst Englisch): alle Texte in eine eigene Datei · mittel · `menuleiste.py`, `ampel.py`
+- [x] **Mehrsprachig** (Deutsch + Englisch, je nach Mac-Sprache; sonst Englisch): alle Texte in eine eigene Datei · mittel · `menuleiste.py`, `ampel.py`
 - [ ] **Echte App bauen** mit `py2app`, so dass andere kein Python installieren müssen · groß
   - Achtung: Direkt aus einem App-Bundle gestartet war das Menüleisten-Symbol bisher unsichtbar (siehe `CLAUDE.md`). Das muss dafür gelöst werden.
 - [ ] Keine festen Pfade mehr (Projektordner, `~/Desktop`), Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
