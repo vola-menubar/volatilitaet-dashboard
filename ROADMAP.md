@@ -28,7 +28,7 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
   - [x] Bau-Skript `app_bauen.sh` (eigene Bau-Umgebung `.venv-bau`, Ergebnis `dist/Volatilitaet.app`)
   - [x] Log: py2app-App leitet selbst nach `~/Library/Logs/Volatilitaet.log` um (`log_umleiten()`). Doppelstart-Schutz greift
   - [x] ~~Mitteilung bei erneutem Doppelklick~~ · Entscheidung: so lassen (es startet keine zweite Kopie)
-  - [ ] Englische Texte in der py2app-App einmal von Hand ansehen (`VOLA_SPRACHE=en`)
+  - [x] Englische Texte in der py2app-App geprüft (26.12.2026)
   - [x] Alte App und `desktop_app_erstellen.sh` entfernt, `~/Desktop/Volatilitaet.app` ist jetzt die py2app-App
   - [ ] Optional kleiner machen (yfinance zieht pandas/numpy mit; evtl. nur Yahoo-Chart-API direkt nutzen)
 - [x] Keine festen Pfade mehr: Code in der App, Python-Umgebung in `~/Library/Application Support`, App verschiebbar, Log nach `~/Library/Logs` · mittel (inzwischen durch py2app ersetzt)
