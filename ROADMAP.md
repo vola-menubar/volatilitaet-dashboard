@@ -26,7 +26,7 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 - [ ] **Echte App bauen** mit `py2app`, so dass andere kein Python installieren müssen · groß
   - Achtung: Direkt aus einem App-Bundle gestartet war das Menüleisten-Symbol bisher unsichtbar (siehe `CLAUDE.md`). Das muss dafür gelöst werden.
 - [x] Keine festen Pfade mehr: Code in der App, Python-Umgebung in `~/Library/Application Support`, App verschiebbar, Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
-- [ ] Ampel-Grenzwerte in der App einstellbar machen (jeder Nutzer hat eigene) · mittel · `ampel.py`, `menuleiste.py`
+- [x] ~~Ampel-Grenzwerte in der App einstellbar machen~~ · Entscheidung 26.12.2026: nicht umsetzen, feste Werte aus `ampel.py` bleiben (App einfach halten)
 - [x] Logdatei begrenzen (Audit 17) · klein
 - [x] Projekt in **Git** verwalten (Versionsgeschichte, Änderungen rückgängig machen) · klein
 - [x] `README.md` (was die App kann, Installation) und eine **Lizenz** wählen (z. B. MIT) · klein
