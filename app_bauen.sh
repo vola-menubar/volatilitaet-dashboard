@@ -38,5 +38,8 @@ echo "Fertig: $PWD/$APP ($(du -sh "$APP" | cut -f1))"
 if [[ -n "$1" ]]; then
   rm -rf "$1/Volatilitaet.app"
   cp -R "$APP" "$1/"
+  # macOS bitten, die App neu einzulesen, sonst zeigt der Finder evtl. ein leeres Icon
+  touch "$1/Volatilitaet.app"
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$1/Volatilitaet.app"
   echo "Kopiert nach: $1/Volatilitaet.app"
 fi
