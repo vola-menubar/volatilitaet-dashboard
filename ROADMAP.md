@@ -25,7 +25,7 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 - [x] **Mehrsprachig** (Deutsch + Englisch, je nach Mac-Sprache; sonst Englisch): alle Texte in eine eigene Datei · mittel · `menuleiste.py`, `ampel.py`
 - [ ] **Echte App bauen** mit `py2app`, so dass andere kein Python installieren müssen · groß
   - Achtung: Direkt aus einem App-Bundle gestartet war das Menüleisten-Symbol bisher unsichtbar (siehe `CLAUDE.md`). Das muss dafür gelöst werden.
-- [ ] Keine festen Pfade mehr (Projektordner, `~/Desktop`), Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
+- [x] Keine festen Pfade mehr: Code in der App, Python-Umgebung in `~/Library/Application Support`, App verschiebbar, Log nach `~/Library/Logs` · mittel · `desktop_app_erstellen.sh`
 - [ ] Ampel-Grenzwerte in der App einstellbar machen (jeder Nutzer hat eigene) · mittel · `ampel.py`, `menuleiste.py`
 - [x] Logdatei begrenzen (Audit 17) · klein
 - [x] Projekt in **Git** verwalten (Versionsgeschichte, Änderungen rückgängig machen) · klein

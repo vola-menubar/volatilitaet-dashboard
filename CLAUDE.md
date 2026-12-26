@@ -19,7 +19,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Umgebung 
 .venv/bin/python menuleiste.py        # Menüleisten-App (oder "Menüleiste starten.command", startet per nohup im Hintergrund)
 .venv/bin/python test_quellen.py      # alle Datenquellen einzeln testen
 .venv/bin/python icon_erstellen.py    # Logo zeichnen -> icon/Volatilitaet.png + .icns (Pillow, iconutil)
-./desktop_app_erstellen.sh            # baut ~/Desktop/Volatilität.app (startet menuleiste.py)
+./desktop_app_erstellen.sh [Ordner]   # baut Volatilität.app (Standard ~/Desktop, z. B. /Applications)
 ```
 
 Headless-Test der App: `streamlit.testing.v1.AppTest.from_file("app.py").run()`.
@@ -30,10 +30,11 @@ Headless-Test der App: `streamlit.testing.v1.AppTest.from_file("app.py").run()`.
 - `ampel.py`: gemeinsame Ampel-Stufen für beide Apps. Pro Index in `INDIZES` als Liste `(Obergrenze, Bezeichnung)` (Anzahl Stufen je Index frei, Grenzwerte vom Benutzer festgelegt).
 - `app.py`: Kacheln in einem `@st.fragment(run_every=60)`, Abruf über `@st.cache_data(ttl=60)`.
 - `menuleiste.py`: Abruf läuft in einem Thread (`abrufen`), Anzeige-Updates nur im Haupt-Thread über einen 1-s-`rumps.Timer` (`anzeigen`). Achtung: `rumps.Timer` feuert sofort beim `start()`; `rumps.App(name, title=…)` – erstes Argument ist der Name, nicht der Titel.
-- `~/Desktop/Volatilität.app` ist ein minimales App-Bundle (Info.plist mit `LSUIElement`). Sein zsh-Startskript startet Python **nicht direkt**, sondern übergibt `Contents/Resources/menuleiste.plist` per `launchctl bootstrap gui/$UID` an launchd (Label `local.volatilitaet.menuleiste`, `KeepAlive` false, nicht im Autostart). Gründe (auf macOS 26 getestet):
+- `Volatilität.app` ist ein minimales App-Bundle (Info.plist mit `LSUIElement`), unabhängig vom Projektordner und verschiebbar: Code (`menuleiste.py`, `datenquellen.py`, `ampel.py`, `texte.py`) und Icon liegen in `Contents/Resources`, Python-Umgebung (nur yfinance, requests, rumps) in `~/Library/Application Support/Volatilitaet/venv`. Sein zsh-Startskript ermittelt beim Start den eigenen Ort (`${0:A:h:h}`), schreibt daraus `~/Library/Application Support/Volatilitaet/menuleiste.plist` (mit `PYTHONDONTWRITEBYTECODE=1`) und startet Python **nicht direkt**, sondern übergibt diese plist per `launchctl bootstrap gui/$UID` an launchd (Label `local.volatilitaet.menuleiste`, `KeepAlive` false, nicht im Autostart). Gründe (auf macOS 26 getestet):
   - Direkt aus dem Bundle gestartet, bekommt das `NSStatusItem` die Höhe 0 und ist unsichtbar (Ad-hoc-Signatur hilft nicht). Über Terminal oder launchd gestartet, ist es sichtbar.
   - launchd darf nicht auf `~/Desktop` zugreifen (Ausstiegscode 78 bei `WorkingDirectory` bzw. Logpfad dort, 1 bei `zsh -c cd …`). Deshalb Python mit absoluten Pfaden und Log nach `~/Library/Logs/Volatilitaet.log`.
-  - Nach Verschieben des Projekts oder Änderung am Icon `desktop_app_erstellen.sh` neu ausführen.
+  - Code in der App auf `~/Desktop` lesen darf launchd (getestet). Start vom Schreibtisch und aus `/Applications` getestet.
+  - Nach Änderung am Code oder Icon `desktop_app_erstellen.sh` neu ausführen.
 - `Menüleiste starten.command` startet per `nohup` aus dem Terminal (sichtbar, weil das Terminal als verantwortliche App gilt) und loggt nach `menuleiste.log`.
 - Läuft schon eine Instanz, zeigen beide Startwege eine macOS-Mitteilung per `osascript`. Die kommt nur an, wenn Mitteilungen für den Skript-Editor erlaubt sind.
 - Doppelstart-Schutz: `nur_einmal_starten()` in `menuleiste.py` sperrt `~/Library/Application Support/Volatilitaet/menuleiste.lock` per `fcntl.flock` (zweite Kopie zeigt Mitteilung und beendet sich). Das App-Startskript prüft zusätzlich per `launchctl print`, ob der Auftrag läuft, weil `bootout` die laufende App beenden würde.
