@@ -40,3 +40,9 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 - [ ] Kompakte Anzeige in der Menüleiste, nur Punkte und Werte (Audit 20)
 - [ ] „Aktualisiere …“ anzeigen, während ein Abruf läuft (Audit 19)
 - [ ] Automatisch beim Login starten (Einstellung)
+- [ ] **Windows-Version** (erst nach der Mac-Veröffentlichung) · groß
+  - Infobereich (System Tray) mit `pystray` statt `rumps`: nur Symbol, kein Text; Werte als Ampel-Farbe, Tooltip und Menü
+  - Mac-Teile ersetzen: `NSLocale` (Sprache), `fcntl` (Doppelstart), `osascript` (Mitteilung), `launchd` (Start)
+  - `datenquellen.py`, `ampel.py` und `app.py` laufen schon heute auch unter Windows
+  - Als `.exe` bauen mit PyInstaller, möglichst signieren (sonst SmartScreen-Warnung)
+  - Tipp: „Keine festen Pfade mehr“ gleich plattformunabhängig umsetzen
