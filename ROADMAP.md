@@ -28,7 +28,7 @@ Aufwand: **klein** = wenige Zeilen · **mittel** = eine Sitzung · **groß** = m
 - [ ] Ampel-Grenzwerte in der App einstellbar machen (jeder Nutzer hat eigene) · mittel · `ampel.py`, `menuleiste.py`
 - [x] Logdatei begrenzen (Audit 17) · klein
 - [x] Projekt in **Git** verwalten (Versionsgeschichte, Änderungen rückgängig machen) · klein
-- [ ] `README.md` (was die App kann, Installation) und eine **Lizenz** wählen (z. B. MIT) · klein
+- [x] `README.md` (was die App kann, Installation) und eine **Lizenz** wählen (z. B. MIT) · klein
 
 ## Veröffentlichen
 - [ ] Apple-Entwicklerkonto (ca. 99 €/Jahr), App **signieren und notarisieren**. Ohne das blockiert macOS die App bei anderen Nutzern · groß
