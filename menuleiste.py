@@ -63,6 +63,9 @@ class VolatilitaetApp(rumps.App):
             self.menu.add(info_zeile)
             self.menu.add(rumps.separator)
         self.menu.add(rumps.MenuItem("Jetzt aktualisieren", callback=self.aktualisieren))
+        # Hinweis ganz unten. Ohne callback erscheint die Zeile grau (nur zur Info).
+        self.menu.add(rumps.separator)
+        self.menu.add(rumps.MenuItem("Kurse ca. 15 Min. verzögert · keine Anlageberatung"))
 
         # Neue Daten werden hier abgelegt, sobald der Hintergrund-Abruf fertig ist.
         self.neue_daten = None
