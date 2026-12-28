@@ -19,7 +19,7 @@ if [[ ! -x "$BAU/bin/python" ]]; then
   python3 -m venv "$BAU"
 fi
 "$BAU/bin/pip" install -q --disable-pip-version-check py2app==0.28.10 \
-  $(grep -oE '^(yfinance|requests|rumps)==[^ ]+' requirements.txt)
+  $(grep -oE '^(requests|rumps)==[^ ]+' requirements.txt)
 
 # 2. Alte Ergebnisse löschen und App bauen (die vielen Meldungen landen in build/bau.log)
 rm -rf build dist
@@ -31,6 +31,15 @@ if ! "$BAU/bin/python" setup.py py2app > build/bau.log 2>&1; then
   exit 1
 fi
 APP="dist/Volatilitaet.app"
+
+# Private Angaben entfernen: py2app schreibt Ordnerpfade (mit dem Mac-Benutzernamen) in die App.
+find "$APP" -type d -name __pycache__ -prune -exec rm -rf {} +
+plutil -replace PythonInfoDict.PythonExecutable -string "python3" "$APP/Contents/Info.plist"
+codesign --force --sign - "$APP" 2>> build/bau.log   # nach der Änderung neu signieren
+if grep -rqaF "$HOME" "$APP"; then
+  echo "Fehler: In der App steht noch dein Benutzerordner ($HOME)"
+  exit 1
+fi
 codesign -v "$APP"   # Signatur prüfen (bricht bei Fehler ab)
 echo "Fertig: $PWD/$APP ($(du -sh "$APP" | cut -f1))"
 

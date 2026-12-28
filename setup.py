@@ -1,6 +1,6 @@
 """Baut die Menüleisten-App mit py2app zu einer eigenständigen Mac-App (Python ist enthalten).
 
-Bauen (in einer Umgebung mit py2app, yfinance, requests, rumps):
+Bauen (in einer Umgebung mit py2app, requests, rumps):
     python setup.py py2app
 Ergebnis: dist/Volatilitaet.app (Name ohne „ä“: sonst scheitert die Signatur;
 im Finder und Menü steht trotzdem „Volatilität“)
@@ -14,11 +14,11 @@ setup(
     options={
         "py2app": {
             "iconfile": "icon/Volatilitaet.icns",
-            "packages": ["yfinance", "requests", "rumps", "certifi"],
+            "packages": ["requests", "rumps", "certifi"],
             # Neu in Python 3.15, py2app findet es (noch) nicht selbst
             "includes": ["_math_integer", "cmath"],
             # Nicht benötigte Teile weglassen (macht die App kleiner)
-            "excludes": ["tkinter", "test", "setuptools", "pip", "wheel", "pydoc", "_pyrepl"],
+            "excludes": ["yfinance", "pandas", "numpy", "curl_cffi", "lxml", "tkinter", "test", "setuptools", "pip", "wheel", "pydoc", "_pyrepl"],
             "plist": {
                 "CFBundleDisplayName": "Volatilität",
                 "CFBundleIdentifier": "local.volatilitaet.menuleiste",

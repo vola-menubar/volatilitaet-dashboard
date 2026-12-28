@@ -13,15 +13,16 @@ A small macOS menu bar app that shows the volatility indices **VIX**, **VVIX** a
 - Values right in the menu bar, no Dock icon
 - Change versus the previous day (absolute and in %)
 - Traffic-light levels per index
-- Updates every 5 minutes, or on demand ("Refresh now")
-- Backup data source if the main source fails
+- Updates every 2 minutes, or on demand ("Refresh now")
+- Prices older than 20 minutes are marked with ⏳ and their age
+- Backup method for VIX and VVIX if the main request fails (only when run with Python, not in the standalone app)
 - German or English, depending on your Mac's language
 - Optional: browser dashboard (Streamlit, German only)
 
 ## Requirements
 
 - macOS (tested on macOS 26)
-- Python 3
+- Python 3 (not needed for the standalone app)
 
 ## Installation
 
@@ -39,6 +40,20 @@ python3 -m venv .venv
 - **Browser dashboard:** double-click `Dashboard starten.command`, or run `.venv/bin/streamlit run app.py`
 
 To quit, click the values in the menu bar and choose "Quit".
+
+## First launch of the downloaded app
+
+The standalone app is **not notarized by Apple** (that requires a paid developer account). macOS therefore blocks it the first time. You only need to allow it once:
+
+1. Unzip the file and move `Volatilitaet.app` to your Applications folder.
+2. Double-click the app. macOS shows a warning. Close it, but **do not** move the app to the Trash.
+3. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+4. Click **Open Anyway** next to the message about the app. The button is only available for about an hour after step 2.
+5. Confirm and enter your Mac password.
+
+The values then appear at the top right of the menu bar. There is no window and no Dock icon.
+
+Only do this if you downloaded the app from this project's page. If you would rather not, you can read the source code and build the app yourself (see "Usage"). More information: [Apple Support](https://support.apple.com/en-gb/guide/mac-help/mh40616/mac)
 
 ## Data sources
 
@@ -73,15 +88,16 @@ Eine kleine Menüleisten-App für macOS. Sie zeigt die Volatilitätsindizes **VI
 - Werte direkt in der Menüleiste, kein Symbol im Dock
 - Veränderung zum Vortag (absolut und in %)
 - Ampel-Stufen pro Index
-- Aktualisierung alle 5 Minuten oder auf Klick („Jetzt aktualisieren“)
-- Ersatzquelle, falls die Hauptquelle ausfällt
+- Aktualisierung alle 2 Minuten oder auf Klick („Jetzt aktualisieren“)
+- Kurse, die älter als 20 Minuten sind, werden mit ⏳ und ihrem Alter gekennzeichnet
+- Ersatzweg für VIX und VVIX, falls der normale Abruf ausfällt (nur beim Start mit Python, nicht in der eigenständigen App)
 - Deutsch oder Englisch, je nach Sprache des Macs
 - Optional: Dashboard im Browser (Streamlit)
 
 ## Voraussetzungen
 
 - macOS (getestet mit macOS 26)
-- Python 3
+- Python 3 (für die eigenständige App nicht nötig)
 
 ## Installation
 
@@ -99,6 +115,20 @@ python3 -m venv .venv
 - **Dashboard im Browser:** Doppelklick auf `Dashboard starten.command` oder `.venv/bin/streamlit run app.py`
 
 Beenden: in der Menüleiste auf die Werte klicken → „Beenden“.
+
+## Erster Start der heruntergeladenen App
+
+Die eigenständige App ist **nicht von Apple notarisiert** (dafür ist ein kostenpflichtiges Entwicklerkonto nötig). macOS blockiert sie deshalb beim ersten Mal. Du musst sie nur einmal erlauben:
+
+1. ZIP-Datei entpacken und `Volatilitaet.app` in den Ordner „Programme“ ziehen.
+2. App doppelklicken. macOS zeigt eine Warnung. Schließe sie, aber lege die App **nicht** in den Papierkorb.
+3. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen und nach unten zu **Sicherheit** scrollen.
+4. Neben dem Hinweis zur App auf **Dennoch öffnen** klicken. Die Taste ist nur etwa eine Stunde nach Schritt 2 verfügbar.
+5. Bestätigen und das Mac-Passwort eingeben.
+
+Danach erscheinen die Werte oben rechts in der Menüleiste. Es gibt kein Fenster und kein Symbol im Dock.
+
+Mach das nur, wenn du die App von der Seite dieses Projekts geladen hast. Wenn du das nicht möchtest, kannst du den Quellcode ansehen und die App selbst bauen (siehe „Benutzung“). Mehr dazu: [Apple Support](https://support.apple.com/de-de/guide/mac-help/mh40616/mac)
 
 ## Datenquellen
 

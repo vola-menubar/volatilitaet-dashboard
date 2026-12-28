@@ -4,12 +4,12 @@ Für jeden Index gibt es eine Liste von Quellen. Sie werden der Reihe nach
 probiert, bis eine funktioniert (Ersatzquelle = "Fallback").
 """
 
+import importlib.util
 import logging
 import math
 from datetime import datetime, timezone
 
 import requests
-import yfinance as yf
 
 # Logger für diese Datei: Meldungen landen im Log der App.
 log = logging.getLogger(__name__)
@@ -20,6 +20,8 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Safari/60
 # Jede Funktion gibt zurück: (aktueller Wert, Vortageswert, Zeitpunkt des Kurses)
 
 def hole_yfinance(ticker):
+    # Erst hier laden: In der Menüleisten-App ist yfinance nicht enthalten (spart ca. 140 MB).
+    import yfinance as yf
     info = yf.Ticker(ticker).info
     zeit = datetime.fromtimestamp(info["regularMarketTime"], tz=timezone.utc)
     return info["regularMarketPrice"], info["regularMarketPreviousClose"], zeit
@@ -52,17 +54,20 @@ def hole_onvista(isin):
 # Reihenfolge = Priorität: die erste Quelle wird zuerst probiert.
 QUELLEN = {
     "VIX": [
-        ("Yahoo (yfinance)", hole_yfinance, "^VIX"),
         ("Yahoo (direkt)", hole_yahoo_direkt, "^VIX"),
     ],
     "VVIX": [
-        ("Yahoo (yfinance)", hole_yfinance, "^VVIX"),
         ("Yahoo (direkt)", hole_yahoo_direkt, "^VVIX"),
     ],
     "VDAX-New": [
         ("onvista", hole_onvista, "DE000A0DMX99"),
     ],
 }
+
+# yfinance nur als Ersatzquelle nutzen, wenn es installiert ist (z. B. im Browser-Dashboard).
+if importlib.util.find_spec("yfinance"):
+    QUELLEN["VIX"].append(("Yahoo (yfinance)", hole_yfinance, "^VIX"))
+    QUELLEN["VVIX"].append(("Yahoo (yfinance)", hole_yfinance, "^VVIX"))
 
 
 def pruefe_zahl(zahl):

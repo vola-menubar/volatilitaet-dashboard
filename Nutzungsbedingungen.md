@@ -15,6 +15,16 @@ Stand: 26.12.2026, Web-Recherche. **Keine Rechtsberatung.** Preise wurden nicht 
 - Die Nutzungsbedingungen (onvista.de/nutzungsbedingungen) gelten für die kostenlosen Inhalte. In den AGB steht eine Pflicht, onvista **nicht übermäßig zu belasten**. Eine Klausel, die automatischen Abruf ausdrücklich erlaubt, habe ich nicht gefunden.
 - Folge: Auch das ist eine Grauzone und kann jederzeit wegfallen.
 
+## 2a. CNBC (geprüft 28.12.2026, wird nicht verwendet)
+
+- `quote.cnbc.com` liefert VIX und VVIX ohne Schlüssel, ist aber eine undokumentierte Schnittstelle.
+- CNBC gehört zu Versant. Deren Bedingungen erlauben nur die **persönliche und nicht-kommerzielle** Nutzung; Inhalte dürfen nur innerhalb der Versant-Dienste genutzt werden, außer es ist schriftlich anders vereinbart.
+- Der Marktdaten-Hinweis (Refinitiv) verbietet Anzeige und Verbreitung der Daten ohne Erlaubnis. Ob VIX/VVIX darunter fallen, steht dort nicht.
+- Die `robots.txt` von www.cnbc.com sperrt u. a. `FinanceApp`, `TradingBot` und `investment-dashboard`. Für `quote.cnbc.com` war sie nicht abrufbar (403).
+- Ein ausdrückliches Verbot automatischer Abrufe wurde nicht gefunden. Verlinkte Zusatzseiten (z. B. von Refinitiv) wurden nicht gelesen.
+- Folge: nicht in die App einbauen.
+- Quellen: [Versant](https://www.versantmedia.com/terms), [CNBC Marktdaten](https://www.cnbc.com/market-data-terms-of-service/), [CNBC robots.txt](https://www.cnbc.com/robots.txt)
+
 ## 3. Rechteinhaber der Indizes
 
 - **VIX/VVIX gehören der Cboe.** Die Cboe-Daten sind geschützt, eine Weitergabe an andere ist ohne Lizenz verboten. Ungefähre Gebühren (geschätzt, ungeprüft): verzögert ca. 4,85 $ pro Nutzer und Monat, plus ca. 1.500 $ pro Monat für die Weitergabe an Dritte.

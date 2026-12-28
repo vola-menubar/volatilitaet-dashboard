@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import threading
+from datetime import datetime, timezone
 
 import rumps
 from AppKit import NSApplication, NSApplicationActivationPolicyAccessory
@@ -19,7 +20,8 @@ from ampel import INDIZES, ampel
 from datenquellen import hole_wert
 from texte import stufe_uebersetzen, t
 
-AKTUALISIEREN_ALLE = 300  # Sekunden
+AKTUALISIEREN_ALLE = 120  # Sekunden
+ALT_AB_MINUTEN = 20  # ältere Kurse werden mit ⏳ gekennzeichnet
 KURZNAMEN = {"VIX": "VIX", "VVIX": "VVIX", "VDAX-New": "VDAX"}
 
 
@@ -100,6 +102,19 @@ def nur_einmal_starten():
     return datei  # Datei muss offen bleiben, solange die App läuft
 
 
+def alter_text(zeit, jetzt=None):
+    """Gibt z. B. "⏳ 3 Std. alt" zurück, oder "" bei einem frischen Kurs."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    minuten = int((jetzt - zeit).total_seconds() // 60)
+    if minuten <= ALT_AB_MINUTEN:
+        return ""
+    if minuten < 60:
+        return t("alt_minuten", n=minuten)
+    if minuten < 48 * 60:
+        return t("alt_stunden", n=minuten // 60)
+    return t("alt_tage", n=minuten // (24 * 60))
+
+
 def nichts_tun(_):
     """Klick auf eine Info-Zeile: nichts passiert (sonst wäre die Zeile grau)."""
 
@@ -128,7 +143,7 @@ class VolatilitaetApp(rumps.App):
         # Sie ist belegt vom Start des Abrufs, bis anzeigen() die Daten übernommen hat.
         self.abruf_sperre = threading.Lock()
 
-        # Timer 1: holt sofort und danach alle 5 Minuten neue Werte.
+        # Timer 1: holt sofort und danach alle 2 Minuten neue Werte.
         # (Ein rumps.Timer löst direkt beim Start das erste Mal aus.)
         rumps.Timer(self.aktualisieren, AKTUALISIEREN_ALLE).start()
         # Timer 2: schaut jede Sekunde, ob neue Daten da sind, und zeigt sie an.
@@ -177,6 +192,7 @@ class VolatilitaetApp(rumps.App):
                 aenderung = daten["wert"] - daten["vortag"]
                 prozent = aenderung / daten["vortag"] * 100
                 stand = daten["zeit"].astimezone().strftime(t("datumsformat"))
+                alter = alter_text(daten["zeit"])
             except Exception as fehler:
                 print(f"Anzeigefehler bei {name}: {fehler!r}")
                 titel_teile.append(f"⚪️{kurz} –")
@@ -184,11 +200,13 @@ class VolatilitaetApp(rumps.App):
                 info_zeile.title = t("quelle", quelle=daten.get("quelle", "?"))
                 continue
 
-            titel_teile.append(f"{punkt}{kurz} {daten['wert']:.1f}")
+            titel_teile.append(f"{punkt}{kurz} {daten['wert']:.1f}{'⏳' if alter else ''}")
             wert_zeile.title = (
                 f"{name}: {daten['wert']:.2f}  ({aenderung:+.2f} / {prozent:+.2f} %)  {stufe}"
             )
             info_zeile.title = t("stand", stand=stand, quelle=daten["quelle"])
+            if alter:
+                info_zeile.title += f" · {alter}"
 
         self.title = "  ".join(titel_teile)
 
