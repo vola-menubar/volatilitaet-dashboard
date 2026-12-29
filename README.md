@@ -4,9 +4,7 @@
 
 A small macOS menu bar app that shows the volatility indices **VIX**, **VVIX** and **VDAX-New**, with a traffic-light rating (🟢 🟡 🟠 🔴).
 
-```
-🟡VIX 17.4  🟠VVIX 110.0  🟢VDAX 15.9
-```
+<img src="bilder/menuleiste.png" width="342" alt="Menu bar app with the values for VIX, VVIX and VDAX-New (German version)">
 
 ## Features
 
@@ -86,6 +84,8 @@ Prices are delayed (approx. 15 minutes). This app is **not investment advice**. 
 # Volatilität Dashboard (Deutsch)
 
 Eine kleine Menüleisten-App für macOS. Sie zeigt die Volatilitätsindizes **VIX**, **VVIX** und **VDAX-New** mit einer Ampel-Bewertung (🟢 🟡 🟠 🔴).
+
+<img src="bilder/menuleiste.png" width="342" alt="Menüleisten-App mit den Werten für VIX, VVIX und VDAX-New">
 
 ## Funktionen
 
