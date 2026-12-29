@@ -60,9 +60,10 @@ Entscheidung 28.12.2026: zuerst **kostenlos auf GitHub, ohne Apple-Konto**. Appl
 - [ ] **Kostenlos als Download auf GitHub veröffentlichen** · mittel · nächste Schritte:
   - [x] 1. README fertig machen: `<repository-url>` durch die echte Adresse ersetzen, Link zum Download ergänzen
   - [x] 2. ZIP erstellen: bereinigte App aus `dist` packen (ca. 20 MB), nicht die Kopie vom Schreibtisch · Ergebnis: `dist/Volatilitaet-1.0.zip` (29.12.2026)
-  - [ ] 3. Änderungen committen und in VS Code hochladen („Änderungen synchronisieren“)
-  - [ ] 4. Release `v1.0` auf GitHub anlegen und die ZIP-Datei dort hochladen
-  - [ ] 5. Testen: ZIP von GitHub laden und die Anleitung für den ersten Start durchspielen (möglichst auch auf einem Mac mit Apple-Chip)
+  - [x] 3. Änderungen committen und in VS Code hochladen („Änderungen synchronisieren“)
+  - [x] 4. Release `v1.0` auf GitHub anlegen und die ZIP-Datei dort hochladen (29.12.2026)
+  - [x] 5. Testen: ZIP von GitHub geladen, erster Start nach Anleitung klappt auf Intel-Mac (29.12.2026)
+  - [ ] Noch offen: Test auf einem Mac mit Apple-Chip
   - [ ] 6. Entscheiden, ob `CLAUDE.md`, `Audit.md` und `ROADMAP.md` öffentlich sein sollen, dann Repository auf „Public“ stellen
 - [ ] In ein bis zwei Trader-Foren vorstellen und Tester finden (z. B. wertpapier-forum.de, r/options; vorher Regeln zur Eigenwerbung lesen) · klein
 - [ ] Optional: einfache Webseite mit Bildern und Download-Link · mittel
