@@ -24,11 +24,15 @@ A small macOS menu bar app that shows the volatility indices **VIX**, **VVIX** a
 - macOS (tested on macOS 26)
 - Python 3 (not needed for the standalone app)
 
-## Installation
+## Download
+
+**[Download the app (ZIP)](https://github.com/vola-menubar/volatilitaet-dashboard/releases/latest)**: choose the file `Volatilitaet-1.0.zip` under "Assets". Python is not needed. Then follow [First launch of the downloaded app](#first-launch-of-the-downloaded-app).
+
+## Installation from source
 
 ```bash
-git clone <repository-url>
-cd "Volatilität Dashboard"
+git clone https://github.com/vola-menubar/volatilitaet-dashboard.git
+cd volatilitaet-dashboard
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
@@ -99,11 +103,15 @@ Eine kleine Menüleisten-App für macOS. Sie zeigt die Volatilitätsindizes **VI
 - macOS (getestet mit macOS 26)
 - Python 3 (für die eigenständige App nicht nötig)
 
-## Installation
+## Download
+
+**[App herunterladen (ZIP)](https://github.com/vola-menubar/volatilitaet-dashboard/releases/latest)**: unter „Assets“ die Datei `Volatilitaet-1.0.zip` wählen. Python ist nicht nötig. Danach weiter mit [Erster Start der heruntergeladenen App](#erster-start-der-heruntergeladenen-app).
+
+## Installation aus dem Quellcode
 
 ```bash
-git clone <repository-url>
-cd "Volatilität Dashboard"
+git clone https://github.com/vola-menubar/volatilitaet-dashboard.git
+cd volatilitaet-dashboard
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```

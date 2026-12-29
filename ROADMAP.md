@@ -58,8 +58,8 @@ Entscheidung 28.12.2026: zuerst **kostenlos auf GitHub, ohne Apple-Konto**. Appl
 - [x] README: Anleitung für den ersten Start ohne Notarisierung (Systemeinstellungen → Datenschutz & Sicherheit → App freigeben) · klein
 - [x] GitHub-Konto und privates Repository angelegt, Projekt hochgeladen (28.12.2026): `vola-menubar/volatilitaet-dashboard`
 - [ ] **Kostenlos als Download auf GitHub veröffentlichen** · mittel · nächste Schritte:
-  - [ ] 1. README fertig machen: `<repository-url>` durch die echte Adresse ersetzen, Link zum Download ergänzen
-  - [ ] 2. ZIP erstellen: bereinigte App aus `dist` packen (ca. 20 MB), nicht die Kopie vom Schreibtisch
+  - [x] 1. README fertig machen: `<repository-url>` durch die echte Adresse ersetzen, Link zum Download ergänzen
+  - [x] 2. ZIP erstellen: bereinigte App aus `dist` packen (ca. 20 MB), nicht die Kopie vom Schreibtisch · Ergebnis: `dist/Volatilitaet-1.0.zip` (29.12.2026)
   - [ ] 3. Änderungen committen und in VS Code hochladen („Änderungen synchronisieren“)
   - [ ] 4. Release `v1.0` auf GitHub anlegen und die ZIP-Datei dort hochladen
   - [ ] 5. Testen: ZIP von GitHub laden und die Anleitung für den ersten Start durchspielen (möglichst auch auf einem Mac mit Apple-Chip)
